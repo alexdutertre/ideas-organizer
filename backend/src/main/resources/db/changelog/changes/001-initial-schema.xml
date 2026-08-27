@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-users" author="adut24">
+        <sql>
+            CREATE TABLE IF NOT EXISTS users (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                username VARCHAR(255) NOT NULL UNIQUE,
+                email VARCHAR(255) NOT NULL UNIQUE,
+                password VARCHAR(3000) NOT NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            );
+        </sql>
+        <rollback>
+            <sql>DROP TABLE IF EXISTS users;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-create-boards" author="adut24">
+        <sql>
+            CREATE TABLE IF NOT EXISTS boards (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                description VARCHAR(1000),
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            );
+        </sql>
+        <rollback>
+            <sql>DROP TABLE IF EXISTS boards;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="003-create-tickets" author="adut24">
+        <sql>
+            CREATE TABLE IF NOT EXISTS tickets (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                description VARCHAR(2000),
+                status VARCHAR(20) NOT NULL,
+                board_id BIGINT NOT NULL,
+                creator_id BIGINT,
+                assignee_id BIGINT,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                CONSTRAINT FK_tickets_board FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE,
+                CONSTRAINT FK_tickets_assignee FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL,
+                CONSTRAINT FK_tickets_creator FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+
+            CREATE INDEX ind_FK_tickets_board ON tickets(board_id);
+            CREATE INDEX ind_FK_tickets_assignee ON tickets(assignee_id);
+        </sql>
+        <rollback>
+            <sql>DROP TABLE IF EXISTS tickets;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="004-create-comments" author="adut24">
+        <sql>
+            CREATE TABLE IF NOT EXISTS comments (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                content VARCHAR(4000) NOT NULL,
+                ticket_id BIGINT NOT NULL,
+                author_id BIGINT NOT NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                CONSTRAINT FK_comments_ticket FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+                CONSTRAINT FK_comments_author FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX ind_FK_comments_ticket ON comments(ticket_id);
+            CREATE INDEX ind_FK_comments_author ON comments(author_id);
+        </sql>
+        <rollback>
+            <sql>DROP TABLE IF EXISTS comments;</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

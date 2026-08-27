@@ -1,0 +1,19 @@
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    exposedByDefault: false
+  file:
+    filename: "/etc/traefik/dynamic.yml"
+
+experimental:
+  plugins:
+    jwt-validation-middleware:
+      moduleName: "github.com/legege/jwt-validation-middleware"
+      version: "v0.2.1"
+
+api:
+  dashboard: true
+  insecure: true

@@ -1,0 +1,83 @@
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: ideas-traefik
+    ports:
+      - "80:80"
+      - "8081:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+    command:
+      - "--configFile=/etc/traefik/traefik.yml"
+    networks:
+      - ideas-organizer-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ideas-backend
+    environment:  
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ideas-organizer-network
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # /api/auth/** doit rester accessible SANS token (register/login)
+      - "traefik.http.routers.backend-auth.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.backend-auth.entrypoints=web"
+      - "traefik.http.routers.backend-auth.priority=10"
+      - "traefik.http.routers.backend-auth.service=backend"
+      # tout le reste de /api passe par le gatekeeper JWT
+      - "traefik.http.routers.backend-protected.rule=PathPrefix(`/api`)"
+      - "traefik.http.routers.backend-protected.entrypoints=web"
+      - "traefik.http.routers.backend-protected.priority=1"
+      - "traefik.http.routers.backend-protected.middlewares=jwt-auth@file"
+      - "traefik.http.routers.backend-protected.service=backend"
+      - "traefik.http.services.backend.loadbalancer.server.port=8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ideas-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - ideas-organizer-network
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:9.7
+    container_name: ideas-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ideas-organizer-network
+    restart: unless-stopped
+
+networks:
+  ideas-organizer-network:
+
+volumes:
+  mysql-data:
