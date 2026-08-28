@@ -19,7 +19,7 @@ services:
         condition: service_completed_successfully
     ports:
       - "80:80"
-      - "8081:8080"   # dashboard (dev uniquement, non protégé)
+      - "8081:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
@@ -47,17 +47,17 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      # /api/auth/** doit rester accessible SANS token (register/login)
+      
       - "traefik.http.routers.backend-auth.rule=PathPrefix(`/api/auth`)"
       - "traefik.http.routers.backend-auth.entrypoints=web"
       - "traefik.http.routers.backend-auth.priority=10"
       - "traefik.http.routers.backend-auth.service=backend"
-      # contrat OpenAPI accessible sans token (utilisé pour générer le client Angular)
+      
       - "traefik.http.routers.backend-docs.rule=PathPrefix(`/v3/api-docs`) || PathPrefix(`/swagger-ui`)"
       - "traefik.http.routers.backend-docs.entrypoints=web"
       - "traefik.http.routers.backend-docs.priority=10"
       - "traefik.http.routers.backend-docs.service=backend"
-      # tout le reste de /api passe par le gatekeeper JWT
+      
       - "traefik.http.routers.backend-protected.rule=PathPrefix(`/api`)"
       - "traefik.http.routers.backend-protected.entrypoints=web"
       - "traefik.http.routers.backend-protected.priority=1"
