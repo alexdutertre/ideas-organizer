@@ -3,4 +3,4 @@ http:
     jwt-auth:
       plugin:
         jwt-validation-middleware:
-          secret: "MY/Oq0ltaY4+xgHwLxQUDes6SLeVJVBY3vBRv3Utalw="
+          secret: "${JWT_SECRET}"
