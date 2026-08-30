@@ -3,11 +3,13 @@ package com.ideasorganizer.backend.controller;
 import com.ideasorganizer.backend.dto.CommentDto;
 import com.ideasorganizer.backend.service.CommentService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+@Tag(name = "Comments", description = "Manage all comments written under a ticket")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/comments")
@@ -15,6 +17,7 @@ public class CommentController {
 
     private final CommentService commentService;
 
+    
     @GetMapping("/list-by-ticket/{ticketId}")
     public List<CommentDto> listByTicketId(@PathVariable Long ticketId) {
         return commentService.listByTicketId(ticketId);

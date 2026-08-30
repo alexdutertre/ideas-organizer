@@ -3,6 +3,7 @@ package com.ideasorganizer.backend.service;
 import com.ideasorganizer.backend.dto.auth.AuthResponse;
 import com.ideasorganizer.backend.dto.auth.RequestDto;
 import com.ideasorganizer.backend.mapper.UserMapper;
+import com.ideasorganizer.backend.model.RefreshToken;
 import com.ideasorganizer.backend.model.User;
 import com.ideasorganizer.backend.repository.UserRepository;
 
@@ -26,6 +27,8 @@ public class AuthServiceImpl implements AuthService {
 
     private final JwtService jwtService;
 
+    private final RefreshTokenService refreshTokenService;
+
     @Override
     public AuthResponse register(RequestDto request) {
         String email = request.getEmail();
@@ -44,7 +47,7 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
 
-        return new AuthResponse(jwtService.generateToken(email), userMapper.toDto(user));
+        return buildAuthResponse(user);
     }
 
     @Override
@@ -57,6 +60,30 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("Email or password invalid");
         }
 
-        return new AuthResponse(jwtService.generateToken(email), userMapper.toDto(user));
+        return buildAuthResponse(user);
+    }
+
+    @Override
+    public AuthResponse refresh(String refreshToken) {
+        RefreshToken newRefreshToken = refreshTokenService.verifyAndRotate(refreshToken);
+        User user = newRefreshToken.getUser();
+
+        return new AuthResponse(
+                jwtService.generateToken(user.getEmail()),
+                newRefreshToken.getToken(),
+                userMapper.toDto(user));
+    }
+
+    @Override
+    public void logout(String refreshToken) {
+        refreshTokenService.revoke(refreshToken);
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+        return new AuthResponse(
+                jwtService.generateToken(user.getEmail()),
+                refreshToken.getToken(),
+                userMapper.toDto(user));
     }
 }

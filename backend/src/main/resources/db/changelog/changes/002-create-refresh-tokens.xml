@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="005-create-refresh-tokens" author="adut24">
+        <sql>
+            CREATE TABLE IF NOT EXISTS refresh_tokens (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                token VARCHAR(255) NOT NULL UNIQUE,
+                user_id BIGINT NOT NULL,
+                expiry_date DATETIME NOT NULL,
+                revoked BOOLEAN NOT NULL DEFAULT FALSE,
+                created_at DATETIME NOT NULL,
+                CONSTRAINT FK_refresh_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX ind_FK_refresh_tokens_user ON refresh_tokens(user_id);
+        </sql>
+        <rollback>
+            <sql>DROP TABLE IF EXISTS refresh_tokens;</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

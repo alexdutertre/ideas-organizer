@@ -8,4 +8,8 @@ public interface AuthService {
     AuthResponse register(RequestDto request);
 
     AuthResponse login(RequestDto request);
+
+    AuthResponse refresh(String refreshToken);
+
+    void logout(String refreshToken);
 }
