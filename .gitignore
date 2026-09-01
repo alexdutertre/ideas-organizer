@@ -4,6 +4,7 @@
 node_modules
 .angular
 .mvn
+target
 # Compiled output
 /dist
 /tmp

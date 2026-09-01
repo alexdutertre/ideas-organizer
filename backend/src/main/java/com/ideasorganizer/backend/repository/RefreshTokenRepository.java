@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.ideasorganizer.backend.model.RefreshToken;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long> {
@@ -20,4 +21,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Modifying
     @Query("UPDATE RefreshToken rt SET rt.revoked = true WHERE rt.user.id = :userId")
     int revokeAllForUser(@Param("userId") Long userId);
+
+    @Modifying
+    @Query("DELETE FROM RefreshToken rt WHERE rt.expiryDate < :cutoff")
+    int deleteAllExpiredBefore(@Param("cutoff") LocalDateTime cutoff);
 }

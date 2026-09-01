@@ -23,42 +23,61 @@ public class BoardController {
 
     private final BoardService boardService;
 
-    @Operation(summary = "Get all the boards")
+    @Operation(summary = "Get all the boards",
+            description = "Retrieves all boards available in the application.")
+    @ApiResponse(responseCode = "200", description = "Boards retrieved successfully", content = @Content)
     @GetMapping
     public List<BoardDto> list() {
         return boardService.list();
     }
 
-    @Operation(summary = "Get a specific board by its id")
-    @ApiResponse(responseCode = "404", description = "Board not found", content = @Content)
+    @Operation(summary = "Get a specific board by its ID",
+            description = "Retrieves a board using its unique identifier.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Board retrieved successfully", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Board not found", content = @Content)
+    })
     @GetMapping("/{id}")
-    public BoardDto get(@Parameter(description = "id of the board to get") @PathVariable Long id) {
+    public BoardDto get(
+            @Parameter(description = "ID of the board to retrieve", required = true)
+            @PathVariable Long id) {
         return boardService.get(id);
     }
 
-    @Operation(summary = "Add a new board or update it")
+    @Operation(summary = "Add a new board or update an existing one",
+            description = "Creates a board when no creation date is provided, or updates an existing board.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Board saved successfully", content = @Content)
+    })
     @PutMapping("/save-or-update")
     public BoardDto saveOrUpdate(@RequestBody BoardDto boardDto) {
         return boardService.saveOrUpdate(boardDto);
     }
 
-    @Operation(summary = "Add new boards or update them")
-    @ApiResponse(responseCode = "400", description = "Empty list", content = @Content)
+    @Operation(summary = "Add new boards or update existing ones",
+            description = "Creates or updates several boards in a single request.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Boards saved successfully", content = @Content),
+            @ApiResponse(responseCode = "400", description = "The provided list is empty", content = @Content)
+    })
     @PutMapping("/save-or-update-list")
     public List<BoardDto> saveOrUpdate(@RequestBody List<BoardDto> boardDtos) {
         return boardService.saveOrUpdate(boardDtos);
     }
 
-    @Operation(summary = "Delete a board")
+    @Operation(summary = "Delete a board",
+            description = "Deletes the board represented by the provided DTO.")
+    @ApiResponse(responseCode = "200", description = "Board deleted successfully", content = @Content)
     @DeleteMapping("/delete")
     public void delete(@RequestBody BoardDto boardDto) {
         boardService.delete(boardDto);
     }
 
-    @Operation(summary = "Delete several boards")
+    @Operation(summary = "Delete several boards",
+            description = "Deletes all boards represented by the provided list.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Deletion successful", content = @Content),
-            @ApiResponse(responseCode = "400", description = "Empty list", content = @Content)
+            @ApiResponse(responseCode = "200", description = "Boards deleted successfully", content = @Content),
+            @ApiResponse(responseCode = "400", description = "The provided list is empty", content = @Content)
     })
     @DeleteMapping("/delete-list")
     public void delete(@RequestBody List<BoardDto> boardDtos) {
